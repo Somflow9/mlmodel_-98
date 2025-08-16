@@ -1,0 +1,74 @@
+[Unit]
+Description=Real Estate Predictive API Service
+Documentation=https://github.com/your-repo/real-estate-api
+After=network.target postgresql.service redis.service
+Wants=postgresql.service redis.service
+PartOf=docker.service
+
+[Service]
+Type=notify
+User=api_user
+Group=api_user
+WorkingDirectory=/opt/real-estate-api
+EnvironmentFile=/opt/real-estate-api/.env
+Environment=PATH=/opt/real-estate-api/venv/bin
+Environment=PYTHONPATH=/opt/real-estate-api
+
+# Main process
+ExecStart=/opt/real-estate-api/venv/bin/gunicorn predictive_api_service:app \
+    --workers 4 \
+    --worker-class uvicorn.workers.UvicornWorker \
+    --bind 0.0.0.0:8000 \
+    --timeout 120 \
+    --keep-alive 2 \
+    --max-requests 1000 \
+    --max-requests-jitter 100 \
+    --access-logfile /var/log/real-estate-api/access.log \
+    --error-logfile /var/log/real-estate-api/error.log \
+    --log-level info \
+    --capture-output \
+    --enable-stdio-inheritance
+
+# Process management
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=always
+RestartSec=10
+StartLimitInterval=60
+StartLimitBurst=3
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+MemoryMax=2G
+CPUQuota=200%
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/real-estate-api/output_data /opt/real-estate-api/logs /opt/real-estate-api/models
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=real-estate-api
+
+# Health check
+ExecStartPre=/opt/real-estate-api/venv/bin/python -c "import requests; requests.get('http://localhost:8000/health', timeout=10)"
+ExecStartPost=/bin/systemctl notify --ready
+
+[Install]
+WantedBy=multi-user.target
+
+# Additional dependencies
+Requires=docker.service
+RequiresMountsFor=/opt/real-estate-api

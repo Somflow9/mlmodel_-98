@@ -1,0 +1,44 @@
+# Real Estate ML Pipeline - Hands-Free Configuration
+# Copy this file and customize it for your environment
+
+monitoring:
+  input_folder: "input_data"
+  output_folder: "output_data"
+  logs_folder: "logs"
+  monitor_interval: 10  # seconds between checks
+  file_stability_delay: 5  # seconds to wait for file to stabilize
+  max_retries: 3
+  retry_delay: 60  # seconds between retries
+
+email:
+  enabled: true
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  username: "your_email@gmail.com"
+  password: "your_app_password"  # Use app password, not regular password
+  use_tls: true
+  recipients:
+    - "user@example.com"
+    - "analyst@company.com"
+  subject_prefix: "Real Estate ML Pipeline"
+
+processing:
+  max_concurrent_files: 2  # Number of files to process simultaneously
+  model_type: "xgboost"    # Options: xgboost, random_forest, linear_regression
+  force_retrain: false     # Set to true to always retrain models
+  shap_sample_size: 200    # Number of samples for SHAP analysis
+  enable_cross_validation: true
+
+logging:
+  level: "INFO"            # Options: DEBUG, INFO, WARNING, ERROR
+  max_log_files: 100       # Maximum number of log files to keep
+  log_rotation_days: 7     # How often to rotate logs
+
+# Advanced settings (optional)
+advanced:
+  enable_system_monitoring: true
+  health_check_interval: 30  # minutes
+  performance_report_interval: 60  # minutes
+  max_memory_usage: 80      # percentage
+  max_cpu_usage: 80         # percentage
+  max_disk_usage: 90        # percentage
